@@ -1,10 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>rick-and-morty</title>
+    <meta
+      name="description"
+      content="Rick and Morty Manager: consulta, crea y gestiona tu colección de personajes de Rick and Morty."
+    />
+    <title>Rick and Morty Manager</title>
+    <script>
+      // Aplica el tema guardado ANTES de montar React para que la primera
+      // pintura ya tenga el tema correcto (evita el parpadeo del tema
+      // oscuro por defecto). La clave debe coincidir con STORAGE_KEYS.theme.
+      try {
+        var savedTheme = JSON.parse(localStorage.getItem('rmm:theme'))
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme
+        }
+      } catch (error) {
+        /* localStorage bloqueado: se usa el tema por defecto */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
