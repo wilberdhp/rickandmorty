@@ -1,0 +1,801 @@
+/* =========================================================
+   Rick and Morty Manager — Estilos globales
+   ---------------------------------------------------------
+   Organización del archivo:
+     1. Variables de diseño (temas oscuro y claro)
+     2. Reset básico
+     3. Estilos base (tipografía, enlaces, foco, selección)
+     4. Utilidades de layout y páginas
+     5. Componentes genéricos (botones, campos, tarjetas, badges)
+     6. Home  7. Characters  8. CRUD de personajes
+     9. Responsive fino
+
+   Todos los colores se centralizan en variables CSS. El tema
+   se controla con el atributo data-theme en <html>, que
+   ThemeContext (Etapa 4) actualizará y persistirá. Así el
+   cambio de tema afecta a toda la aplicación sin duplicar
+   estilos en cada componente.
+   ========================================================= */
+
+/* ---------- 1. Variables de diseño ---------- */
+
+/* Tema oscuro (predeterminado): fondo espacial con acento verde portal */
+:root {
+  color-scheme: dark;
+
+  --bg: #101820;
+  --surface: #192630;
+  --surface-2: #223541;
+  --accent: #a3e635;
+  --accent-hover: #bef264;
+  --accent-contrast: #17251d; /* texto que se coloca sobre el acento */
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+
+  /* Colores semánticos de acción (no cambian con el tema) */
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --success: #4ade80;
+
+  /* Colores de las etiquetas de estado de los personajes */
+  --status-alive: #4ade80;
+  --status-dead: #f87171;
+  --status-unknown: #94a3b8;
+
+  /* Efectos de superficie */
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  --overlay: rgb(4 10 16 / 0.72); /* fondo oscurecido de los modales */
+
+  /* Forma y ritmo visual */
+  --radius: 14px;
+  --radius-sm: 9px;
+  --transition: 0.2s ease;
+}
+
+/* Tema claro: mismas variables con los valores de la paleta clara.
+   ThemeContext lo activa poniendo data-theme="light" en <html>. */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f5f8f5;
+  --surface: #ffffff;
+  --surface-2: #ecf3ec;
+  /* Acento más profundo: el anterior (#65a30d) daba ~2.9:1 como texto sobre
+     fondo claro; estos valores superan 4.5:1 (verificados con el script
+     scripts/contraste_wcag.py, Etapa 9) */
+  --accent: #4d7c0f;
+  --accent-hover: #3f6212;
+  --accent-contrast: #ffffff;
+  --text: #17251d;
+  --text-muted: #5b6b7d; /* antes #64748b: 4.45:1 sobre el fondo, por debajo de AA */
+  --border: #c9d7c9;
+
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --success: #16a34a;
+
+  /* Tonos más profundos para que los badges superen 4.5:1 sobre su fondo */
+  --status-alive: #166534;
+  --status-dead: #b91c1c;
+  --status-unknown: #5b6b7d;
+
+  --shadow: 0 12px 32px rgb(23 37 29 / 0.12);
+  --overlay: rgb(23 37 29 / 0.45);
+}
+
+/* ---------- 2. Reset básico ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- 3. Estilos base ---------- */
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+/* Foco visible y consistente en toda la aplicación (accesibilidad) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* ---------- 4. Utilidades de layout ---------- */
+
+/* Contenedor central usado por todas las páginas */
+.container {
+  width: min(100% - 2.5rem, 1080px);
+  margin-inline: auto;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El main crece para que el pie de la última página llegue abajo */
+.app-shell main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Páginas ---------- */
+
+/* Sección base de todas las páginas */
+.page {
+  flex: 1;
+  padding: 2.5rem 0 3.5rem;
+}
+
+.page__title {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  margin-bottom: 0.5rem;
+}
+
+.page__subtitle {
+  max-width: 62ch;
+  margin-bottom: 1.75rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Navbar ---------- */
+
+/* Barra fija arriba, translúcida y con desenfoque (toque sci-fi discreto) */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.navbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  min-height: 3.75rem;
+  padding-block: 0.5rem;
+}
+
+.navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.navbar__brand:hover {
+  color: var(--text);
+}
+
+/* Punto luminoso verde: guiño al portal de la serie */
+/* .navbar__brand::before {
+  content: '';
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+} */
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav-link {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 500;
+  transition: color var(--transition), background-color var(--transition);
+}
+
+.nav-link:hover {
+  color: var(--text);
+  background-color: var(--surface-2);
+}
+
+/* Enlace de la sección activa (lo aplica NavLink de React Router) */
+.nav-link--active {
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Acciones de la navbar (tema, usuario y logout) */
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Nombre del usuario autenticado */
+.navbar__user {
+  max-width: 12rem;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Texto de la confirmación inline del cierre de sesión */
+.navbar__confirm {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Botón cuadrado redondeado para iconos */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition), background-color var(--transition),
+    border-color var(--transition), transform var(--transition);
+}
+
+.icon-btn:hover {
+  color: var(--accent);
+  background-color: var(--surface-2);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* En pantallas muy pequeñas la navbar se centra */
+@media (max-width: 560px) {
+  .navbar__inner {
+    justify-content: center;
+  }
+}
+
+/* ---------- Tarjeta de autenticación (Login / Register) ---------- */
+
+.auth-card {
+  max-width: 430px;
+  margin: 2.5rem auto 0;
+  padding: 2.25rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-card__title {
+  font-size: 1.5rem;
+}
+
+.auth-card__text {
+  color: var(--text-muted);
+}
+
+/* Pie de la tarjeta: enlace cruzado entre Login y Register */
+.auth-card__footer {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Botón que ocupa todo el ancho del formulario */
+.btn--block {
+  width: 100%;
+}
+
+/* Error global del formulario (credenciales inválidas, etc.) */
+.form-error {
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+/* ---------- 5. Componentes genéricos ---------- */
+
+/* Botones: variantes primaria, secundaria y de peligro */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition), transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.btn:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--secondary {
+  background-color: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn--secondary:hover {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.btn--danger {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+.btn--danger:hover {
+  background-color: var(--danger-hover);
+}
+
+.btn--sm {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* Campos de formulario */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.field__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.input,
+.select {
+  width: 100%;
+  padding: 0.625rem 0.85rem;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* Campo inválido (CharacterForm lo marca con aria-invalid) */
+.input[aria-invalid='true'],
+.select[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field__error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+/* Tarjeta genérica (la usarán CharacterCard y los paneles) */
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: background-color var(--transition), border-color var(--transition),
+    transform var(--transition), box-shadow var(--transition);
+}
+
+/* Etiquetas de estado de los personajes (Alive / Dead / unknown) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.badge--alive {
+  color: var(--status-alive);
+  background-color: color-mix(in srgb, var(--status-alive) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-alive) 40%, transparent);
+}
+
+.badge--dead {
+  color: var(--status-dead);
+  background-color: color-mix(in srgb, var(--status-dead) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-dead) 40%, transparent);
+}
+
+.badge--unknown {
+  color: var(--status-unknown);
+  background-color: color-mix(in srgb, var(--status-unknown) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-unknown) 40%, transparent);
+}
+
+/* ---------- 6. Home ---------- */
+
+/* Rejilla de tarjetas del resumen estadístico de la colección local */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.stat-card {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.stat-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.stat-card__icon {
+  color: var(--accent);
+}
+
+.stat-card__value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-card__label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Aviso cuando la colección aún no tiene personajes */
+.home__hint {
+  margin-bottom: 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------- 7. Characters ---------- */
+
+/* Contador del listado */
+.characters__summary {
+  margin-bottom: 1.5rem;
+  color: var(--text-muted);
+}
+
+/* Rejilla de personajes (renderiza las CharacterCard del CRUD) */
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+}
+
+/* Tarjeta de personaje */
+.character-item {
+  overflow: hidden;
+}
+
+/* Elevación al pasar el ratón, coherente con las stat-card de Home */
+.character-item:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.character-item__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  /* Color de apoyo mientras carga la imagen perezosa */
+  background-color: var(--surface-2);
+}
+
+.character-item__info {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 0.85rem;
+}
+
+.character-item__name {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* Paneles de estado: carga y error */
+.status-panel {
+  min-height: 45vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.status-panel__title {
+  color: var(--danger);
+}
+
+/* Variante compacta del panel de estado (página sin personajes activos) */
+.status-panel--empty {
+  min-height: 0;
+  padding: 2.5rem 1rem;
+}
+
+.spinner {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 8. CRUD de personajes ---------- */
+
+/* Barra sobre el listado: contador + acciones (crear / restablecer) */
+.characters__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.characters__toolbar .characters__summary {
+  margin-bottom: 0;
+}
+
+.characters__toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Fila de badges y línea de metadatos de la tarjeta */
+.character-item__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.badge--created {
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Personaje de la API con ediciones guardadas por el usuario */
+.badge--edited {
+  color: var(--text-muted);
+  background-color: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 35%, transparent);
+}
+
+.character-item__meta {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.character-item__actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* Variante de peligro para el botón cuadrado de icono */
+.icon-btn--danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Modal reutilizable (crear/editar/confirmaciones) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background-color: var(--overlay);
+  transition: background-color var(--transition);
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal__title {
+  font-size: 1.15rem;
+}
+
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Paginación del listado (la API entrega los datos de 20 en 20) */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.pager__status {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pager__jump {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.5rem;
+}
+
+.pager__jump-input {
+  width: 5.5rem;
+}
+
+/* Botones de paginación deshabilitados (primera/última página) */
+.pager .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pager .btn--secondary:disabled:hover {
+  background-color: transparent;
+}
+
+/* ---------- 9. Responsive fino ---------- */
+
+/* En móvil se compactan los espacios generales y las tarjetas */
+@media (max-width: 560px) {
+  .page {
+    padding: 1.75rem 0 2.5rem;
+  }
+
+  .auth-card {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .modal {
+    padding: 1.15rem;
+  }
+}
+
+/* Respecto a las personas sensibles al movimiento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
