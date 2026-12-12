@@ -139,7 +139,9 @@ a {
   transition: color var(--transition);
 }
 
-a:hover {
+
+
+a:hover:not(a.btn) {
   color: var(--accent-hover);
 }
 
